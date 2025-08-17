@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta 
+    name="viewport" 
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<div id="av-wrapper">
+<!-- All HTML files goes in here == Must be under 100kb ==  -->
+
+    <h1>Hello, World!</h1>
+    <p>This is a clean starting point.</p>
+    <img src="placeholder.png">
+</div>
+
+<script>
+// <!-- All Logic files goes in here == Must be under 100kb ==  -->
+(function(){
+  // Tries to nudge mobile browsers to collapse address bars.
+  function attemptHideBars(){
+    // Temporarily allow a tiny scroll so the browser can collapse chrome
+    const spacer = document.createElement('div');
+    spacer.style.cssText = 'height:200px;';
+    document.body.appendChild(spacer);
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'auto';
+
+    // Scroll a pixel to trigger hide (Android), harmless elsewhere
+    try { window.scrollTo(0, 1); } catch(e) {}
+
+    setTimeout(()=>{
+      document.body.style.overflow = prevOverflow || 'hidden';
+      spacer.remove();
+    }, 300);
+  }
+
+  // Run shortly after load and on orientation changes
+  document.addEventListener('DOMContentLoaded', ()=> setTimeout(attemptHideBars, 50));
+  window.addEventListener('orientationchange', ()=> setTimeout(attemptHideBars, 100));
+
+  // On first user gesture, try again and attempt Fullscreen API (best effort)
+  window.addEventListener('pointerdown', function once(){
+    attemptHideBars();
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) { try { req.call(el); } catch(e) {} }
+    window.removeEventListener('pointerdown', once);
+  }, { once:true });
+})();
+</script>
+
+<style>
+/* <!-- All Desgin files goes in here == Must be under 100kb ==  --> */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+
+  /* --- Layered sizing strategy for consistency --- */
+  width: 100%;   /* fallback baseline */
+  height: 100%;  /* fallback baseline */
+
+  width: 100vw;  /* viewport width for consistent sizing */
+  height: 100vh; /* fallback viewport height */
+
+  /* Modern viewport units for mobile browser chrome variations */
+  height: 100dvh;
+  height: 100svh;
+  height: 100lvh;
+
+  height: -webkit-fill-available; /* iOS Safari fallback for viewport height */
+  overflow: hidden;
+}
+
+/* Wrapper with 9:16 aspect ratio */
+#av-wrapper {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  /* True 9:16 sizing with safe area awareness */
+  width: min(
+    calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+    calc((100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 9 / 16)
+  );
+  height: min(
+    calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+    calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 16 / 9)
+  );
+  background: #1c1c1c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  /* Clean visual separation from bottom bar */
+  margin-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+}
+
+@supports (height: 100dvh) {
+  #av-wrapper {
+    width: min(
+      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+      calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 9 / 16)
+    );
+    height: min(
+      calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+      calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 16 / 9)
+    );
+  }
+}
+@supports (height: 100lvh) {
+  #av-wrapper {
+    width: min(
+      calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
+      calc((100lvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 9 / 16)
+    );
+    height: min(
+      calc(100lvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+      calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * 16 / 9)
+    );
+  }
+}
+
+
+</style>
+</body>
+</html>
